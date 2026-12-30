@@ -40,17 +40,17 @@ async function registerUser(e){
  e.preventDefault();const b=e.submitter;if(b){b.disabled=true;b.textContent='Creating account...'}
  const metadata={full_name:document.getElementById('rname').value.trim(),faculty:document.getElementById('rfaculty').value,department:document.getElementById('rdept').value.trim(),level:document.getElementById('rlevel').value};
  const email=document.getElementById('remail').value.trim().toLowerCase(),password=document.getElementById('rpass').value;
- const {data:authData,error}=await supabaseClient.auth.signUp({email,password,options:{data:metadata,emailRedirectTo:'https://oluwamayor2008-ship-it.github.io/mr-tutorial-republic/'});
+ const {data:authData,error}=await supabaseClient.auth.signUp({email,password,options:{data:metadata,emailRedirectTo:'https://oluwamayor2008-ship-it.github.io/mr-tutorial-republic/'}});
  if(b){b.disabled=false;b.textContent='Create free account'}if(error){alert('Registration failed: '+error.message);return}
  if(authData.session){await loadSignedInUser();page='home';render()}else{alert('Registration received. Check your email for a verification link, then return and log in.');page='login';render()}
 }
 async function loginUser(e){
  e.preventDefault();const b=e.submitter;if(b){b.disabled=true;b.textContent='Logging in...'}
  const email=document.getElementById('lemail').value.trim().toLowerCase(),password=document.getElementById('lpass').value;
- const {error}=await supabaseClient.auth.signInWithPassword({email,password});if(b){b.disabled=false;b.textContent='Log in'}
- if(error){document.getElementById('loginError').innerHTML='<div class="notice">'+esc(error.message)+'</div>';return}
- await loadSignedInUser();page='home';render();
-}
+ const {data:authData,error}=await supabaseClient.auth.signInWithPassword({
+  email,
+  password
+});
 async function loadSignedInUser(){const {data:{user:au}}=await supabaseClient.auth.getUser();if(!au){user=null;return}const m=au.user_metadata||{};user={id:au.id,email:au.email,name:m.full_name||au.email,faculty:m.faculty||'',department:m.department||'',level:m.level||''};localStorage.setItem(KEY,JSON.stringify(user))}
 async function render(){document.getElementById('topUser').textContent=user?user.name:'UNIVERSITY OF ILESA';document.getElementById('topAction').textContent=user?'Log out':'Get started';if(!user){document.getElementById('app').innerHTML=page==='login'?login():register();return}if(page==='admin-login'){document.getElementById('app').innerHTML=adminLogin();document.getElementById('topUser').textContent='ADMINISTRATOR';document.getElementById('topAction').textContent='Back';return}if(isAdmin){document.getElementById('topUser').textContent='ADMINISTRATOR';document.getElementById('topAction').textContent='Log out';document.getElementById('app').innerHTML=`<div class="layout"><aside class="side"><div class="side-label">ADMINISTRATION</div><button class="nav active"><span>▦</span>Overview</button><button class="nav" onclick="logout()"><span>↪</span>Log out</button></aside><main class="main">${admin()}</main></div>`;return}let content=({home,past,cbt,exams,pdf,tutorials,profile}[page]||home)();document.getElementById('app').innerHTML=layout(content)}
 render();

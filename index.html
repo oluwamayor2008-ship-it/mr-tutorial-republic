@@ -40,7 +40,7 @@ async function registerUser(e){
  e.preventDefault();const b=e.submitter;if(b){b.disabled=true;b.textContent='Creating account...'}
  const metadata={full_name:document.getElementById('rname').value.trim(),faculty:document.getElementById('rfaculty').value,department:document.getElementById('rdept').value.trim(),level:document.getElementById('rlevel').value};
  const email=document.getElementById('remail').value.trim().toLowerCase(),password=document.getElementById('rpass').value;
- const {data:authData,error}=await supabaseClient.auth.signUp({email,password,options:{data:metadata}});
+ const {data:authData,error}=await supabaseClient.auth.signUp({email,password,options:{data:metadata,emailRedirectTo:'https://oluwamayor2008-ship-it.github.io/mr-tutorial-republic/'});
  if(b){b.disabled=false;b.textContent='Create free account'}if(error){alert('Registration failed: '+error.message);return}
  if(authData.session){await loadSignedInUser();page='home';render()}else{alert('Registration received. Check your email for a verification link, then return and log in.');page='login';render()}
 }

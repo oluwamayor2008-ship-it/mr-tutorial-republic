@@ -149,7 +149,8 @@ return `
 `;
 }
 
-function findPastQuestions(){
+
+async function findPastQuestions(){
 const faculty=document.getElementById('pqFaculty').value;
 const department=document.getElementById('pqDepartment').value.trim();
 const level=document.getElementById('pqLevel').value;
@@ -159,18 +160,58 @@ alert('Please select your faculty, enter your department and select your level.'
 return;
 }
 
-document.getElementById('pqResults').innerHTML=`
+const results=document.getElementById('pqResults');
+
+results.innerHTML='<div class="panel">Searching past questions...</div>';
+
+try{
+const {data,error}=await supabaseClient
+.from('past_questions')
+.select('*')
+.eq('faculty',faculty)
+.eq('department',department)
+.eq('level',level)
+.order('created_at',{ascending:false});
+
+if(error) throw error;
+
+if(!data || data.length===0){
+results.innerHTML=`
 <div class="panel">
 <h3>Search Results</h3>
-<p>Faculty: ${esc(faculty)}</p>
-<p>Department: ${esc(department)}</p>
-<p>Level: ${esc(level)}</p>
 <div class="empty">
 No past questions have been uploaded for this category yet.
 </div>
-</div>
-`;
+</div>`;
+return;
 }
+
+results.innerHTML=`
+<div class="panel">
+<h3>Past Questions Found: ${data.length}</h3>
+${data.map((q,i)=>`
+<div class="listrow">
+<div>
+<strong>${i+1}. ${esc(q.course_code)}</strong>
+<p>${esc(q.course_title||'')}</p>
+<p>${esc(q.question)}</p>
+${(Array.isArray(q.options)?q.options:[]).map((option,index)=>`
+<p>${String.fromCharCode(65+index)}. ${esc(String(option))}</p>
+`).join('')}
+</div>
+</div>
+`).join('')}
+</div>`;
+
+}catch(error){
+results.innerHTML=`
+<div class="panel">
+<p>Unable to load past questions.</p>
+<p>${esc(error.message)}</p>
+</div>`;
+}
+}
+  
   
 function profile(){
 return `

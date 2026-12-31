@@ -100,6 +100,78 @@ return `
 </div>
 `;
 } 
+
+function past(){
+return `
+<section class="welcome">
+  <div class="eyebrow">M.R TUTORIAL REPUBLIC</div>
+  <h1>Past Questions Library 📚</h1>
+  <p>Explore academic questions and prepare for your examinations.</p>
+</section>
+
+<div class="panel">
+  <h3>Find your study materials</h3>
+
+  <div class="field">
+    <label>Faculty</label>
+    <select id="pqFaculty">
+      <option value="">Select faculty</option>
+      <option>Nursing Science</option>
+      <option>Basic Medical Sciences</option>
+      <option>Public Health</option>
+      <option>Science</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>Department</label>
+    <input id="pqDepartment" placeholder="Enter your department">
+  </div>
+
+  <div class="field">
+    <label>Level</label>
+    <select id="pqLevel">
+      <option value="">Select level</option>
+      <option>100 Level</option>
+      <option>200 Level</option>
+      <option>300 Level</option>
+      <option>400 Level</option>
+      <option>500 Level</option>
+    </select>
+  </div>
+
+  <button class="btn purple" onclick="findPastQuestions()">
+    Find Past Questions
+  </button>
+</div>
+
+<div id="pqResults"></div>
+`;
+}
+
+function findPastQuestions(){
+const faculty=document.getElementById('pqFaculty').value;
+const department=document.getElementById('pqDepartment').value.trim();
+const level=document.getElementById('pqLevel').value;
+
+if(!faculty || !department || !level){
+alert('Please select your faculty, enter your department and select your level.');
+return;
+}
+
+document.getElementById('pqResults').innerHTML=`
+<div class="panel">
+<h3>Search Results</h3>
+<p>Faculty: ${esc(faculty)}</p>
+<p>Department: ${esc(department)}</p>
+<p>Level: ${esc(level)}</p>
+<div class="empty">
+No past questions have been uploaded for this category yet.
+</div>
+</div>
+`;
+}
+  
 function profile(){
 return `
 <section class="welcome">

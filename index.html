@@ -102,7 +102,101 @@ b.textContent='Enter admin dashboard';
 }
 }
 }
-function admin(){let students=[];for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&k.startsWith('mrtr_')){try{students.push(JSON.parse(localStorage.getItem(k)))}catch(e){}}}let announcement=localStorage.getItem('mrtr_notice')||'Welcome to M.R TUTORIAL REPUBLIC. New learning materials and tutorial announcements will appear here.';return `<section class="welcome"><div class="eyebrow">PLATFORM CONTROL ROOM</div><h1>Administrator dashboard</h1><p>Manage the UNILESA learning platform.</p></section><div class="stats"><div class="stat"><small>REGISTERED ON THIS DEVICE</small><strong>${students.length}</strong></div><div class="stat"><small>CBT QUESTIONS</small><strong>${questions.length}</strong></div><div class="stat"><small>PLATFORM</small><strong style="font-size:15px">UNILESA</strong></div></div><div class="sectionhead"><div><h2>Administration tools</h2><p>Prototype management actions are saved in this browser only.</p></div></div><div class="panel"><h3>📢 Noticeboard announcement</h3><div class="field"><label>Message for students</label><input id="adminNotice" value="${esc(announcement)}"></div><button class="btn purple" onclick="saveNotice()">Publish announcement</button></div><div class="panel"><h3>Registered students (${students.length})</h3>${students.length?students.map(st=>`<div class="listrow"><div><strong>${esc(st.name)}</strong><small>${esc(st.email)} · ${esc(st.department)} · ${esc(st.level)}</small></div><span class="tag">Student</span></div>`).join(''):'<div class="empty">No student accounts have been created in this browser yet.</div>'}</div><div class="panel"><h3>Content management status</h3><div class="listrow"><div><strong>Past questions</strong><small>Question and document upload workflow to be connected.</small></div><span class="tag">Next milestone</span></div><div class="listrow"><div><strong>PDF library</strong><small>Secure file storage and downloads not connected.</small></div><span class="tag">Next milestone</span></div><div class="listrow"><div><strong>Examinations</strong><small>Scheduling and secure assessment engine not connected.</small></div><span class="tag">Next milestone</span></div><div class="listrow"><div><strong>Tutorials and tutors</strong><small>Lesson publishing and live-class integrations not connected.</small></div><span class="tag">Next milestone</span></div></div><div class="notice">Security limitation: this admin demonstration uses a password embedded in the website code and browser-local data. Do not publish it or use real student information. Production admin access must use secure server-side roles and authentication.</div>`}
+async function admin(){
+
+let students=[];
+let loadError='';
+
+const {data,error}=await supabaseClient
+.from('profiles')
+.select('id,full_name,faculty,department,level')
+.order('full_name');
+
+if(error){
+loadError=error.message;
+}else{
+students=data||[];
+}
+
+let announcement=localStorage.getItem('mrtr_notice')||
+'Welcome to M.R TUTORIAL REPUBLIC. New learning materials and tutorial announcements will appear here.';
+
+return `<section class="welcome">
+<div class="eyebrow">PLATFORM CONTROL ROOM</div>
+<h1>Administrator dashboard</h1>
+<p>Manage the UNILESA learning platform.</p>
+</section>
+
+<div class="stats">
+<div class="stat">
+<small>REGISTERED STUDENTS</small>
+<strong>${students.length}</strong>
+</div>
+<div class="stat">
+<small>CBT QUESTIONS</small>
+<strong>${questions.length}</strong>
+</div>
+<div class="stat">
+<small>PLATFORM</small>
+<strong>UNILESA</strong>
+</div>
+</div>
+
+<div class="sectionhead">
+<div>
+<h2>Administration tools</h2>
+<p>Manage your learning platform.</p>
+</div>
+</div>
+
+<div class="panel">
+<h3>📢 Noticeboard announcement</h3>
+<div class="field">
+<label>Message for students</label>
+<input id="adminNotice" value="${esc(announcement)}">
+</div>
+<button class="btn purple" onclick="saveNotice()">Publish announcement</button>
+</div>
+
+<div class="panel">
+<h3>Registered students (${students.length})</h3>
+
+${loadError
+? `<div class="notice">Unable to load students: ${esc(loadError)}</div>`
+: students.length
+? students.map(st=>`
+<div class="listrow">
+<div>
+<strong>${esc(st.full_name||'Unnamed student')}</strong>
+<small>${esc(st.faculty||'')} · ${esc(st.department||'')} · ${esc(st.level||'')}</small>
+</div>
+<span class="tag">Student</span>
+</div>
+`).join('')
+: '<div class="empty">No student profiles found.</div>'
+}
+</div>
+
+<div class="panel">
+<h3>Content management status</h3>
+<div class="listrow">
+<div><strong>Past questions</strong><small>Upload and manage academic questions.</small></div>
+<span class="tag">Next milestone</span>
+</div>
+<div class="listrow">
+<div><strong>PDF library</strong><small>Manage study materials and downloads.</small></div>
+<span class="tag">Next milestone</span>
+</div>
+<div class="listrow">
+<div><strong>Examinations</strong><small>Manage online assessments.</small></div>
+<span class="tag">Next milestone</span>
+</div>
+<div class="listrow">
+<div><strong>Tutorials and tutors</strong><small>Manage lessons and tutors.</small></div>
+<span class="tag">Next milestone</span>
+</div>
+</div>`;
+}
 function saveNotice(){let v=document.getElementById('adminNotice').value.trim();localStorage.setItem('mrtr_notice',v);alert('Announcement saved in this browser demo.');render()}
 function nav(p){page=p;quizDone=false;render()}
 function navButton(p,icon,label){return `<button class="nav ${page===p?'active':''}" onclick="nav('${p}')"><span>${icon}</span>${label}</button>`}
@@ -379,7 +473,7 @@ document.getElementById('app').innerHTML=`
 <button class="nav active"><span>▦</span>Overview</button>
 <button class="nav" onclick="logout()"><span>↪</span>Log out</button>
 </aside>
-<main class="main">${admin()}</main>
+<main class="main">${await admin()}</main>
 </div>`;
 
 return;

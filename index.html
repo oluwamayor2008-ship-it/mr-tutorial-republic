@@ -77,7 +77,29 @@ async function loginUser(e){
     }
   }
 }
- 
+async function loadSignedInUser(){
+  const {data:{user:au},error}=await supabaseClient.auth.getUser();
+
+  if(error) throw error;
+
+  if(!au){
+    user=null;
+    return;
+  }
+
+  const m=au.user_metadata||{};
+
+  user={
+    id:au.id,
+    email:au.email,
+    name:m.full_name||au.email,
+    faculty:m.faculty||'',
+    department:m.department||'',
+    level:m.level||''
+  };
+
+  localStorage.setItem(KEY,JSON.stringify(user));
+}
 async function render(){document.getElementById('topUser').textContent=user?user.name:'UNIVERSITY OF ILESA';document.getElementById('topAction').textContent=user?'Log out':'Get started';if(!user){document.getElementById('app').innerHTML=page==='login'?login():register();return}if(page==='admin-login'){document.getElementById('app').innerHTML=adminLogin();document.getElementById('topUser').textContent='ADMINISTRATOR';document.getElementById('topAction').textContent='Back';return}if(isAdmin){document.getElementById('topUser').textContent='ADMINISTRATOR';document.getElementById('topAction').textContent='Log out';document.getElementById('app').innerHTML=`<div class="layout"><aside class="side"><div class="side-label">ADMINISTRATION</div><button class="nav active"><span>▦</span>Overview</button><button class="nav" onclick="logout()"><span>↪</span>Log out</button></aside><main class="main">${admin()}</main></div>`;return}let content=({home,past,cbt,exams,pdf,tutorials,profile}[page]||home)();document.getElementById('app').innerHTML=layout(content)}
 render();
 supabaseClient.auth.getSession().then(async ({data:{session}})=>{if(session){await loadSignedInUser();page='home'}else{user=null;page='home'}render()});

@@ -99,6 +99,29 @@ return `
   <p>Welcome to M.R TUTORIAL REPUBLIC. New learning materials and tutorial announcements will appear here as they are published.</p>
 </div>
 `;
+} 
+function profile(){
+return `
+<section class="welcome">
+  <div class="eyebrow">YOUR ACCOUNT</div>
+  <h1>My Profile 👤</h1>
+  <p>View your registered student information.</p>
+</section>
+
+<div class="panel">
+  <h3>Personal Information</h3>
+  <p><strong>Full Name:</strong> ${esc(user.name || '')}</p>
+  <p><strong>Email Address:</strong> ${esc(user.email || '')}</p>
+</div>
+
+<div class="panel">
+  <h3>Academic Information 🎓</h3>
+  <p><strong>University:</strong> University of Ilesa</p>
+  <p><strong>Faculty:</strong> ${esc(user.faculty || 'Not provided')}</p>
+  <p><strong>Department:</strong> ${esc(user.department || 'Not provided')}</p>
+  <p><strong>Level:</strong> ${esc(user.level || 'Not provided')}</p>
+</div>
+`;
 }
  
 function past(){return `<h1 class="page-title">Past Questions</h1><p class="page-sub">Browse practice materials by course. More UNILESA papers will be added by the platform administrator.</p><div class="panel">${courses.map(c=>`<div class="listrow"><div><strong>${c.code} · ${c.name}</strong><small>${c.dept}</small></div><span class="tag">Coming soon</span></div>`).join('')}</div><div class="notice">The entries above are sample course categories, not verified or uploaded UNILESA past-question papers.</div>`}

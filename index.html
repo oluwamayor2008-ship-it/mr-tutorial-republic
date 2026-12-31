@@ -150,6 +150,88 @@ return `<section class="welcome">
 </div>
 
 <div class="panel">
+<h3>📚 Upload CBT Question</h3>
+
+<div class="field">
+<label>Faculty</label>
+<input id="qFaculty" placeholder="e.g. Nursing">
+</div>
+
+<div class="field">
+<label>Department</label>
+<input id="qDepartment" placeholder="e.g. Nursing Science">
+</div>
+
+<div class="field">
+<label>Level</label>
+<select id="qLevel">
+<option value="">Select level</option>
+<option>100</option>
+<option>200</option>
+<option>300</option>
+<option>400</option>
+<option>500</option>
+</select>
+</div>
+
+<div class="field">
+<label>Course code</label>
+<input id="qCode" placeholder="e.g. NSC 201">
+</div>
+
+<div class="field">
+<label>Course title</label>
+<input id="qTitle" placeholder="e.g. Fundamentals of Nursing">
+</div>
+
+<div class="field">
+<label>Question</label>
+<textarea id="qQuestion" placeholder="Enter the question"></textarea>
+</div>
+
+<div class="field">
+<label>Option A</label>
+<input id="qA">
+</div>
+
+<div class="field">
+<label>Option B</label>
+<input id="qB">
+</div>
+
+<div class="field">
+<label>Option C</label>
+<input id="qC">
+</div>
+
+<div class="field">
+<label>Option D</label>
+<input id="qD">
+</div>
+
+<div class="field">
+<label>Correct answer</label>
+<select id="qAnswer">
+<option value="">Select correct answer</option>
+<option value="0">A</option>
+<option value="1">B</option>
+<option value="2">C</option>
+<option value="3">D</option>
+</select>
+</div>
+
+<div class="field">
+<label>Explanation</label>
+<textarea id="qExplanation" placeholder="Explain the correct answer"></textarea>
+</div>
+
+<button class="btn purple" onclick="addPastQuestion()">
+Upload CBT Question
+</button>
+
+<div id="questionUploadMessage"></div>
+</div>
+<div class="panel">
 <h3>📢 Noticeboard announcement</h3>
 <div class="field">
 <label>Message for students</label>
@@ -196,6 +278,65 @@ ${loadError
 <span class="tag">Next milestone</span>
 </div>
 </div>`;
+}
+async function addPastQuestion(){
+
+const message=document.getElementById('questionUploadMessage');
+
+const faculty=document.getElementById('qFaculty').value.trim();
+const department=document.getElementById('qDepartment').value.trim();
+const level=document.getElementById('qLevel').value;
+const course_code=document.getElementById('qCode').value.trim();
+const course_title=document.getElementById('qTitle').value.trim();
+const question=document.getElementById('qQuestion').value.trim();
+
+const options=[
+document.getElementById('qA').value.trim(),
+document.getElementById('qB').value.trim(),
+document.getElementById('qC').value.trim(),
+document.getElementById('qD').value.trim()
+];
+
+const correct_answer=Number(document.getElementById('qAnswer').value);
+const explanation=document.getElementById('qExplanation').value.trim();
+
+if(!faculty||!department||!level||!course_code||!course_title||!question||options.some(x=>!x)||document.getElementById('qAnswer').value===''){
+message.textContent='Please complete all required fields.';
+return;
+}
+
+message.textContent='Uploading question...';
+
+try{
+
+const {error}=await supabaseClient
+.from('past_questions')
+.insert([{
+faculty,
+department,
+level,
+course_code,
+course_title,
+question,
+options,
+correct_answer,
+explanation
+}]);
+
+if(error) throw error;
+
+message.textContent='Question uploaded successfully! 🎉';
+
+['qFaculty','qDepartment','qLevel','qCode','qTitle','qQuestion','qA','qB','qC','qD','qAnswer','qExplanation'].forEach(id=>{
+document.getElementById(id).value='';
+});
+
+}catch(error){
+
+message.textContent='Upload failed: '+error.message;
+
+}
+
 }
 function saveNotice(){let v=document.getElementById('adminNotice').value.trim();localStorage.setItem('mrtr_notice',v);alert('Announcement saved in this browser demo.');render()}
 function nav(p){page=p;quizDone=false;render()}

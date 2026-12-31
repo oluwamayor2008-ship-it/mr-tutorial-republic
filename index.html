@@ -13,14 +13,95 @@
 const SUPABASE_URL="https://blfcuatnmmaqqtipenjb.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_qx4S5s4mQjWqB7DsQpDLMg_aYnTBw_1";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-const KEY='mrtr_demo_user';let user=JSON.parse(localStorage.getItem(KEY)||'null');let page='home';let quizDone=false;let isAdmin=false;const ADMIN_DEMO={email:'admin@mrtr.demo',password:'MRTR-demo-2026'};
+const KEY='mrtr_demo_user';let user=JSON.parse(localStorage.getItem(KEY)||'null');let page='home';let quizDone=false;let isAdmin=false;
 const courses=[{code:'NSC 201',name:'Nursing Fundamentals',dept:'Nursing Science'},{code:'ANA 201',name:'Human Anatomy',dept:'Nursing Science'},{code:'PHY 101',name:'General Physics I',dept:'General'},{code:'GST 101',name:'Use of English',dept:'General'}];
 const questions=[{q:'Which of the following is the basic structural and functional unit of life?',o:['Tissue','Cell','Organ','System'],a:1,why:'The cell is the basic structural and functional unit of life.'},{q:'Which blood component is primarily responsible for clotting?',o:['Red blood cells','White blood cells','Platelets','Plasma'],a:2,why:'Platelets help form plugs and support blood clotting.'},{q:'The normal adult human body temperature is approximately:',o:['35°C','37°C','39°C','41°C'],a:1,why:'A commonly accepted average is approximately 37°C.'}];
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function topAction(){if(isAdmin){isAdmin=false;page='admin-login';render()}else if(user){logout()}else{page='register';render()}}
 async function logout(){await supabaseClient.auth.signOut();localStorage.removeItem(KEY);user=null;isAdmin=false;page='home';render()}
-function adminLogin(){return `<div class="authwrap"><form class="auth" onsubmit="adminLoginUser(event)"><div class="eyebrow">REPUBLIC MANAGEMENT</div><h1>Administrator login</h1><p>Separate access for the platform administrator.</p><div class="notice">Administrator access is currently a demonstration only and is not connected to secure role-based authentication. Do not use it for real administration.</div><div class="field"><label>Admin email</label><input id="aemail" type="email" required></div><div class="field"><label>Password</label><input id="apass" type="password" required></div><button class="btn purple" style="width:100%">Enter admin dashboard</button><div id="adminError"></div><p style="text-align:center;margin-top:15px"><a href="#" onclick="isAdmin=false;nav('login');return false" style="color:#54277a;font-weight:700">Back to student login</a></p></form></div>`}
-function adminLoginUser(e){e.preventDefault();let email=document.getElementById('aemail').value.trim().toLowerCase(),pass=document.getElementById('apass').value;if(email!==ADMIN_DEMO.email||pass!==ADMIN_DEMO.password){document.getElementById('adminError').innerHTML='<div class="notice">Administrator credentials are incorrect.</div>';return}isAdmin=true;user=null;page='admin';render()}
+function adminLogin(){
+return `<div class="authwrap">
+<form class="auth" onsubmit="adminLoginUser(event)">
+<div class="eyebrow">REPUBLIC MANAGEMENT</div>
+<h1>Administrator login</h1>
+<p>Secure administrator access.</p>
+
+<div class="field">
+<label>Admin email</label>
+<input id="aemail" type="email" required>
+</div>
+
+<div class="field">
+<label>Password</label>
+<input id="apass" type="password" required>
+</div>
+
+<button class="btn purple" style="width:100%">
+Enter admin dashboard
+</button>
+
+<div id="adminError"></div>
+
+<p style="text-align:center;margin-top:15px">
+<a href="#" onclick="isAdmin=false;nav('login');return false"
+style="color:#54277a;font-weight:700">
+Back to student login
+</a>
+</p>
+</form>
+</div>`;
+}
+
+async function adminLoginUser(e){
+e.preventDefault();
+
+const b=e.submitter;
+const errorBox=document.getElementById('adminError');
+
+errorBox.innerHTML='';
+
+if(b){
+b.disabled=true;
+b.textContent='Checking access...';
+}
+
+try{
+const email=document.getElementById('aemail').value.trim().toLowerCase();
+const password=document.getElementById('apass').value;
+
+const {error:loginError}=await supabaseClient.auth.signInWithPassword({
+email,
+password
+});
+
+if(loginError) throw loginError;
+
+const {data:isAllowed,error:roleError}=await supabaseClient.rpc('is_admin');
+
+if(roleError) throw roleError;
+
+if(isAllowed!==true){
+await supabaseClient.auth.signOut();
+throw new Error('This account is not authorised as an administrator.');
+}
+
+await loadSignedInUser();
+
+isAdmin=true;
+page='admin';
+
+await render();
+
+}catch(error){
+errorBox.innerHTML='<div class="notice"></div>';
+errorBox.firstElementChild.textContent=error.message||'Administrator login failed.';
+}finally{
+if(b){
+b.disabled=false;
+b.textContent='Enter admin dashboard';
+}
+}
+}
 function admin(){let students=[];for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&k.startsWith('mrtr_')){try{students.push(JSON.parse(localStorage.getItem(k)))}catch(e){}}}let announcement=localStorage.getItem('mrtr_notice')||'Welcome to M.R TUTORIAL REPUBLIC. New learning materials and tutorial announcements will appear here.';return `<section class="welcome"><div class="eyebrow">PLATFORM CONTROL ROOM</div><h1>Administrator dashboard</h1><p>Manage the UNILESA learning platform.</p></section><div class="stats"><div class="stat"><small>REGISTERED ON THIS DEVICE</small><strong>${students.length}</strong></div><div class="stat"><small>CBT QUESTIONS</small><strong>${questions.length}</strong></div><div class="stat"><small>PLATFORM</small><strong style="font-size:15px">UNILESA</strong></div></div><div class="sectionhead"><div><h2>Administration tools</h2><p>Prototype management actions are saved in this browser only.</p></div></div><div class="panel"><h3>📢 Noticeboard announcement</h3><div class="field"><label>Message for students</label><input id="adminNotice" value="${esc(announcement)}"></div><button class="btn purple" onclick="saveNotice()">Publish announcement</button></div><div class="panel"><h3>Registered students (${students.length})</h3>${students.length?students.map(st=>`<div class="listrow"><div><strong>${esc(st.name)}</strong><small>${esc(st.email)} · ${esc(st.department)} · ${esc(st.level)}</small></div><span class="tag">Student</span></div>`).join(''):'<div class="empty">No student accounts have been created in this browser yet.</div>'}</div><div class="panel"><h3>Content management status</h3><div class="listrow"><div><strong>Past questions</strong><small>Question and document upload workflow to be connected.</small></div><span class="tag">Next milestone</span></div><div class="listrow"><div><strong>PDF library</strong><small>Secure file storage and downloads not connected.</small></div><span class="tag">Next milestone</span></div><div class="listrow"><div><strong>Examinations</strong><small>Scheduling and secure assessment engine not connected.</small></div><span class="tag">Next milestone</span></div><div class="listrow"><div><strong>Tutorials and tutors</strong><small>Lesson publishing and live-class integrations not connected.</small></div><span class="tag">Next milestone</span></div></div><div class="notice">Security limitation: this admin demonstration uses a password embedded in the website code and browser-local data. Do not publish it or use real student information. Production admin access must use secure server-side roles and authentication.</div>`}
 function saveNotice(){let v=document.getElementById('adminNotice').value.trim();localStorage.setItem('mrtr_notice',v);alert('Announcement saved in this browser demo.');render()}
 function nav(p){page=p;quizDone=false;render()}
@@ -261,7 +342,55 @@ async function loginUser(e){
  await loadSignedInUser();page='home';render();
 }
 async function loadSignedInUser(){const {data:{user:au}}=await supabaseClient.auth.getUser();if(!au){user=null;return}const m=au.user_metadata||{};user={id:au.id,email:au.email,name:m.full_name||au.email,faculty:m.faculty||'',department:m.department||'',level:m.level||''};localStorage.setItem(KEY,JSON.stringify(user))}
-async function render(){document.getElementById('topUser').textContent=user?user.name:'UNIVERSITY OF ILESA';document.getElementById('topAction').textContent=user?'Log out':'Get started';if(!user){document.getElementById('app').innerHTML=page==='login'?login():register();return}if(page==='admin-login'){document.getElementById('app').innerHTML=adminLogin();document.getElementById('topUser').textContent='ADMINISTRATOR';document.getElementById('topAction').textContent='Back';return}if(isAdmin){document.getElementById('topUser').textContent='ADMINISTRATOR';document.getElementById('topAction').textContent='Log out';document.getElementById('app').innerHTML=`<div class="layout"><aside class="side"><div class="side-label">ADMINISTRATION</div><button class="nav active"><span>▦</span>Overview</button><button class="nav" onclick="logout()"><span>↪</span>Log out</button></aside><main class="main">${admin()}</main></div>`;return}let content=({home,past,cbt,exams,pdf,tutorials,profile}[page]||home)();document.getElementById('app').innerHTML=layout(content)}
+async function render(){
+
+document.getElementById('topUser').textContent=user?user.name:'UNIVERSITY OF ILESA';
+document.getElementById('topAction').textContent=user?'Log out':'Get started';
+
+// Show administrator login before checking student login
+if(page==='admin-login'&&!isAdmin){
+
+document.getElementById('app').innerHTML=adminLogin();
+
+document.getElementById('topUser').textContent='ADMINISTRATOR';
+document.getElementById('topAction').textContent='Back';
+
+return;
+}
+
+// Show student login or registration
+if(!user){
+
+document.getElementById('app').innerHTML=page==='login'?login():register();
+
+return;
+}
+
+// Show administrator dashboard
+if(isAdmin){
+
+document.getElementById('topUser').textContent='ADMINISTRATOR';
+document.getElementById('topAction').textContent='Log out';
+
+document.getElementById('app').innerHTML=`
+<div class="layout">
+<aside class="side">
+<div class="side-label">ADMINISTRATION</div>
+<button class="nav active"><span>▦</span>Overview</button>
+<button class="nav" onclick="logout()"><span>↪</span>Log out</button>
+</aside>
+<main class="main">${admin()}</main>
+</div>`;
+
+return;
+}
+
+// Show normal student pages
+let content=({home,past,cbt,exams,pdf,tutorials,profile}[page]||home)();
+
+document.getElementById('app').innerHTML=layout(content);
+
+}
 render();
 supabaseClient.auth.getSession().then(async ({data:{session}})=>{if(session){await loadSignedInUser();page='home'}else{user=null;page='home'}render()});
 supabaseClient.auth.onAuthStateChange((_event,session)=>{if(!session&&!isAdmin){user=null;localStorage.removeItem(KEY)}});

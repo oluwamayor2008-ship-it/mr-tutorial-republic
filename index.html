@@ -235,7 +235,7 @@ Save Student Changes
 
 <div class="field">
 <label>Faculty</label>
-<select id="aqFaculty" required>
+<select id="aqFaculty" required onchange="updateRegistrationDepartments(this.value,'aqDepartment')">
 <option value="">Select faculty</option>
 <option>Faculty of Arts</option>
 <option>Faculty of Agriculture</option>
@@ -254,7 +254,9 @@ Save Student Changes
 
 <div class="field">
 <label>Department</label>
-<input id="aqDepartment" required placeholder="Department">
+<select id="aqDepartment" required>
+<option value="">Select faculty first</option>
+</select>
 </div>
 
 <div class="field">
@@ -638,7 +640,7 @@ function profile(){return `<h1 class="page-title">My Profile</h1><p class="page-
 function register(){return `<div class="authwrap"><form class="auth" onsubmit="registerUser(event)"><div class="eyebrow">JOIN THE REPUBLIC</div><h1>Create your free account</h1><p>Register to access the M.R Tutorial Republic student space.</p><div class="notice">Registration is free. Your account will be created securely with Supabase. Email verification may be required before login.</div><div class="field"><label>Full name</label><input id="rname" required placeholder="Enter your full name"></div><div class="field"><label>Email address</label><input id="remail" type="email" required placeholder="you@example.com"></div><div class="formgrid"><div class="field"><label>Faculty</label><select id="rfaculty" required onchange="updateRegistrationDepartments(this.value)"><option value="">Select faculty</option><option>Faculty of Arts</option><option>Faculty of Agriculture</option><option>Faculty of Basic Medical Sciences</option><option>Faculty of Computing</option><option>Faculty of Education</option><option>Faculty of Law</option><option>Faculty of Medical Laboratory Sciences</option><option>Faculty of Nursing Sciences</option><option>Faculty of Public Health</option><option>Faculty of Science Laboratory Technology</option><option>Faculty of Sciences</option><option>Faculty of Social &amp; Management Sciences</option></select></div><div class="field"><label>Department / Programme</label><select id="rdept" required><option value="">Select faculty first</option></select></div></div><div class="field"><label>Level</label><select id="rlevel" required><option value="">Select level</option><option>100 Level</option><option>200 Level</option><option>300 Level</option><option>400 Level</option><option>500 Level</option><option>600 Level</option></select></div><div class="field"><label>Create password</label><input id="rpass" type="password" minlength="6" required placeholder="At least 6 characters"></div><button class="btn purple" style="width:100%;margin-top:8px">Create free account</button><p style="text-align:center;margin-top:15px">Already registered? <a href="#" onclick="nav('login');return false" style="color:#54277a;font-weight:700">Log in</a></p><p style="text-align:center"><a href="#" onclick="page='admin-login';render();return false" style="color:#54277a;font-weight:700">Administrator access</a></p></form></div>`}
   
 function login(){return `<div class="authwrap"><form class="auth" onsubmit="loginUser(event)"><div class="eyebrow">WELCOME BACK</div><h1>Log in to your account</h1><p>Continue your learning journey.</p><div class="field"><label>Email address</label><input id="lemail" type="email" required></div><div class="field"><label>Password</label><input id="lpass" type="password" required></div><button class="btn purple" style="width:100%">Log in</button><p style="text-align:center;margin-top:15px">New here? <a href="#" onclick="nav('register');return false" style="color:#54277a;font-weight:700">Create an account</a></p><p style="text-align:center"><a href="#" onclick="page='admin-login';render();return false" style="color:#54277a;font-weight:700">Administrator access</a></p><div id="loginError"></div></form></div>`}
-function updateRegistrationDepartments(faculty){
+function updateRegistrationDepartments(faculty,targetId='rdept'){
 
 const departments={
 "Faculty of Arts":[
@@ -762,7 +764,7 @@ const departments={
 ]
 };
 
-const departmentSelect=document.getElementById('rdept');
+const departmentSelect=document.getElementById(targetId);
 
 if(!departmentSelect)return;
 

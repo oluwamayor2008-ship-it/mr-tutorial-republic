@@ -190,6 +190,37 @@ ${loadError
 <p><strong>Level:</strong> ${esc(st.level||'Not available')}</p>
 <p><strong>Registration Date:</strong> ${st.created_at ? esc(new Date(st.created_at).toLocaleString()) : 'Not available'}</p>
 <p><strong>Last Updated:</strong> ${st.updated_at ? esc(new Date(st.updated_at).toLocaleString()) : 'Not available'}</p>
+<hr>
+
+<h4>✏️ Edit Student Details</h4>
+
+<form onsubmit="updateStudentProfile(event, '${st.id}')">
+
+<div class="field">
+<label>Full Name</label>
+<input id="editName-${st.id}" value="${esc(st.full_name||'')}" required>
+</div>
+
+<div class="field">
+<label>Faculty</label>
+<input id="editFaculty-${st.id}" value="${esc(st.faculty||'')}" required>
+</div>
+
+<div class="field">
+<label>Department</label>
+<input id="editDepartment-${st.id}" value="${esc(st.department||'')}" required>
+</div>
+
+<div class="field">
+<label>Level</label>
+<input id="editLevel-${st.id}" value="${esc(st.level||'')}" required>
+</div>
+
+<button class="btn purple" type="submit">
+Save Student Changes
+</button>
+
+</form>
 </details>
 `).join('')
 : '<div class="empty">No student profiles found.</div>'
@@ -731,6 +762,55 @@ details.style.display=match?'':'none';
 }
 
 });
+
+}
+async function updateStudentProfile(e, studentId){
+
+e.preventDefault();
+
+const b=e.submitter;
+
+if(b){
+b.disabled=true;
+b.textContent='Saving...';
+}
+
+try{
+
+const full_name=document.getElementById(`editName-${studentId}`).value.trim();
+const faculty=document.getElementById(`editFaculty-${studentId}`).value.trim();
+const department=document.getElementById(`editDepartment-${studentId}`).value.trim();
+const level=document.getElementById(`editLevel-${studentId}`).value.trim();
+
+const {error}=await supabaseClient
+.from('profiles')
+.update({
+full_name,
+faculty,
+department,
+level,
+updated_at:new Date().toISOString()
+})
+.eq('id',studentId);
+
+if(error) throw error;
+
+alert('Student profile updated successfully!');
+
+await render();
+
+}catch(error){
+
+alert('Update failed: '+error.message);
+
+}finally{
+
+if(b){
+b.disabled=false;
+b.textContent='Save Student Changes';
+}
+
+}
 
 }
 </script></body></html>

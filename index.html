@@ -260,6 +260,97 @@ ${loadError
 </div>
 
 <div class="panel">
+<h3>📚 Upload CBT Past Questions</h3>
+<p>Add academic questions for students to practise.</p>
+
+<form onsubmit="addPastQuestion(event)">
+
+<div class="field">
+<label>Faculty</label>
+<select id="aqFaculty" required>
+<option value="">Select faculty</option>
+<option>Nursing Science</option>
+<option>Basic Medical Sciences</option>
+<option>Public Health</option>
+<option>Science</option>
+</select>
+</div>
+
+<div class="field">
+<label>Department</label>
+<input id="aqDepartment" required placeholder="Department">
+</div>
+
+<div class="field">
+<label>Level</label>
+<select id="aqLevel" required>
+<option value="">Select level</option>
+<option>100 Level</option>
+<option>200 Level</option>
+<option>300 Level</option>
+<option>400 Level</option>
+<option>500 Level</option>
+</select>
+</div>
+
+<div class="field">
+<label>Course Code</label>
+<input id="aqCode" required placeholder="e.g. NSC 201">
+</div>
+
+<div class="field">
+<label>Course Title</label>
+<input id="aqTitle" required placeholder="Course title">
+</div>
+
+<div class="field">
+<label>Question</label>
+<textarea id="aqQuestion" required></textarea>
+</div>
+
+<div class="field">
+<label>Option A</label>
+<input id="aqA" required>
+</div>
+
+<div class="field">
+<label>Option B</label>
+<input id="aqB" required>
+</div>
+
+<div class="field">
+<label>Option C</label>
+<input id="aqC" required>
+</div>
+
+<div class="field">
+<label>Option D</label>
+<input id="aqD" required>
+</div>
+
+<div class="field">
+<label>Correct Answer</label>
+<select id="aqAnswer" required>
+<option value="">Select answer</option>
+<option value="0">A</option>
+<option value="1">B</option>
+<option value="2">C</option>
+<option value="3">D</option>
+</select>
+</div>
+
+<div class="field">
+<label>Explanation (optional)</label>
+<textarea id="aqExplanation"></textarea>
+</div>
+
+<button class="btn purple" type="submit">
+Upload Question
+</button>
+
+</form>
+</div>
+<div class="panel">
 <h3>Content management status</h3>
 <div class="listrow">
 <div><strong>Past questions</strong><small>Upload and manage academic questions.</small></div>
@@ -629,4 +720,51 @@ document.getElementById('app').innerHTML=layout(content);
 render();
 supabaseClient.auth.getSession().then(async ({data:{session}})=>{if(session){await loadSignedInUser();page='home'}else{user=null;page='home'}render()});
 supabaseClient.auth.onAuthStateChange((_event,session)=>{if(!session&&!isAdmin){user=null;localStorage.removeItem(KEY)}});
+async function addPastQuestion(e){
+e.preventDefault();
+
+const b=e.submitter;
+
+if(b){
+b.disabled=true;
+b.textContent='Uploading...';
+}
+
+try{
+const question={
+faculty:document.getElementById('aqFaculty').value,
+department:document.getElementById('aqDepartment').value.trim(),
+level:document.getElementById('aqLevel').value,
+course_code:document.getElementById('aqCode').value.trim(),
+course_title:document.getElementById('aqTitle').value.trim(),
+question:document.getElementById('aqQuestion').value.trim(),
+options:[
+document.getElementById('aqA').value.trim(),
+document.getElementById('aqB').value.trim(),
+document.getElementById('aqC').value.trim(),
+document.getElementById('aqD').value.trim()
+],
+correct_answer:Number(document.getElementById('aqAnswer').value),
+explanation:document.getElementById('aqExplanation').value.trim()
+};
+
+const {error}=await supabaseClient
+.from('past_questions')
+.insert(question);
+
+if(error) throw error;
+
+alert('Past question uploaded successfully!');
+
+e.target.reset();
+
+}catch(error){
+alert('Upload failed: '+error.message);
+}finally{
+if(b){
+b.disabled=false;
+b.textContent='Upload Question';
+}
+}
+}
 </script></body></html>

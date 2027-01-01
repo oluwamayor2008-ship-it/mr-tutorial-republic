@@ -226,8 +226,12 @@ onchange="updateRegistrationDepartments(this.value,'editDepartment-${st.id}')"
 
 <div class="field">
 <label>Department</label>
-<select id="editDepartment-${st.id}" required>
-<option value="${esc(st.department||'')}">${esc(st.department||'Select faculty first')}</option>
+<select
+id="editDepartment-${st.id}"
+required
+onfocus="updateRegistrationDepartments(document.getElementById('editFaculty-${st.id}').value,'editDepartment-${st.id}','${esc(st.department||'')}')"
+>
+<option value="">Loading department...</option>
 </select>
 </div>
 

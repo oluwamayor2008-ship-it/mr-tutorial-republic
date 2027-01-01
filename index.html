@@ -109,7 +109,7 @@ let loadError='';
 
 const {data,error}=await supabaseClient
 .from('profiles')
-.select('id,full_name,faculty,department,level')
+.select('id,full_name,faculty,department,level,created_at,updated_at')
 .order('full_name');
 
 if(error){
@@ -172,6 +172,18 @@ ${loadError
 </div>
 <span class="tag">Student</span>
 </div>
+
+<details class="panel">
+<summary>👤 View Student Profile</summary>
+
+<p><strong>Full Name:</strong> ${esc(st.full_name||'Not available')}</p>
+<p><strong>Student ID:</strong> ${esc(st.id||'Not available')}</p>
+<p><strong>Faculty:</strong> ${esc(st.faculty||'Not available')}</p>
+<p><strong>Department:</strong> ${esc(st.department||'Not available')}</p>
+<p><strong>Level:</strong> ${esc(st.level||'Not available')}</p>
+<p><strong>Registration Date:</strong> ${st.created_at ? esc(new Date(st.created_at).toLocaleString()) : 'Not available'}</p>
+<p><strong>Last Updated:</strong> ${st.updated_at ? esc(new Date(st.updated_at).toLocaleString()) : 'Not available'}</p>
+</details>
 `).join('')
 : '<div class="empty">No student profiles found.</div>'
 }

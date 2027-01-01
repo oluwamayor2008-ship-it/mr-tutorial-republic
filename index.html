@@ -160,6 +160,13 @@ return `<section class="welcome">
 
 <div class="panel">
 <h3>Registered students (${students.length})</h3>
+<input
+type="text"
+id="studentSearch"
+placeholder="🔍 Search student by name, faculty or department..."
+oninput="filterStudents()"
+style="width:100%;padding:12px;margin:12px 0;border-radius:8px;border:1px solid #ccc;"
+>
 
 ${loadError
 ? `<div class="notice">Unable to load students: ${esc(loadError)}</div>`
@@ -696,5 +703,34 @@ b.disabled=false;
 b.textContent='Upload Question';
 }
 }
+}
+function filterStudents(){
+
+const search=document.getElementById('studentSearch');
+
+if(!search) return;
+
+const term=search.value.toLowerCase().trim();
+
+const panel=search.closest('.panel');
+
+const rows=panel.querySelectorAll('.listrow');
+
+rows.forEach(row=>{
+
+const details=row.nextElementSibling;
+
+const text=row.textContent.toLowerCase();
+
+const match=text.includes(term);
+
+row.style.display=match?'':'none';
+
+if(details && details.tagName==='DETAILS'){
+details.style.display=match?'':'none';
+}
+
+});
+
 }
 </script></body></html>

@@ -203,12 +203,32 @@ ${loadError
 
 <div class="field">
 <label>Faculty</label>
-<input id="editFaculty-${st.id}" value="${esc(st.faculty||'')}" required>
+<select
+id="editFaculty-${st.id}"
+required
+onchange="updateRegistrationDepartments(this.value,'editDepartment-${st.id}')"
+>
+<option value="">Select Faculty</option>
+<option value="Faculty of Arts" ${st.faculty==='Faculty of Arts'?'selected':''}>Faculty of Arts</option>
+<option value="Faculty of Agriculture" ${st.faculty==='Faculty of Agriculture'?'selected':''}>Faculty of Agriculture</option>
+<option value="Faculty of Basic Medical Sciences" ${st.faculty==='Faculty of Basic Medical Sciences'?'selected':''}>Faculty of Basic Medical Sciences</option>
+<option value="Faculty of Computing" ${st.faculty==='Faculty of Computing'?'selected':''}>Faculty of Computing</option>
+<option value="Faculty of Education" ${st.faculty==='Faculty of Education'?'selected':''}>Faculty of Education</option>
+<option value="Faculty of Law" ${st.faculty==='Faculty of Law'?'selected':''}>Faculty of Law</option>
+<option value="Faculty of Medical Laboratory Sciences" ${st.faculty==='Faculty of Medical Laboratory Sciences'?'selected':''}>Faculty of Medical Laboratory Sciences</option>
+<option value="Faculty of Nursing Sciences" ${st.faculty==='Faculty of Nursing Sciences'?'selected':''}>Faculty of Nursing Sciences</option>
+<option value="Faculty of Public Health" ${st.faculty==='Faculty of Public Health'?'selected':''}>Faculty of Public Health</option>
+<option value="Faculty of Science Laboratory Technology" ${st.faculty==='Faculty of Science Laboratory Technology'?'selected':''}>Faculty of Science Laboratory Technology</option>
+<option value="Faculty of Sciences" ${st.faculty==='Faculty of Sciences'?'selected':''}>Faculty of Sciences</option>
+<option value="Faculty of Social &amp; Management Sciences" ${st.faculty==='Faculty of Social &amp; Management Sciences'?'selected':''}>Faculty of Social &amp; Management Sciences</option>
+</select>
 </div>
 
 <div class="field">
 <label>Department</label>
-<input id="editDepartment-${st.id}" value="${esc(st.department||'')}" required>
+<select id="editDepartment-${st.id}" required>
+<option value="${esc(st.department||'')}">${esc(st.department||'Select faculty first')}</option>
+</select>
 </div>
 
 <div class="field">
@@ -642,79 +662,43 @@ function profile(){return `<h1 class="page-title">My Profile</h1><p class="page-
 function register(){return `<div class="authwrap"><form class="auth" onsubmit="registerUser(event)"><div class="eyebrow">JOIN THE REPUBLIC</div><h1>Create your free account</h1><p>Register to access the M.R Tutorial Republic student space.</p><div class="notice">Registration is free. Your account will be created securely with Supabase. Email verification may be required before login.</div><div class="field"><label>Full name</label><input id="rname" required placeholder="Enter your full name"></div><div class="field"><label>Email address</label><input id="remail" type="email" required placeholder="you@example.com"></div><div class="formgrid"><div class="field"><label>Faculty</label><select id="rfaculty" required onchange="updateRegistrationDepartments(this.value)"><option value="">Select faculty</option><option>Faculty of Arts</option><option>Faculty of Agriculture</option><option>Faculty of Basic Medical Sciences</option><option>Faculty of Computing</option><option>Faculty of Education</option><option>Faculty of Law</option><option>Faculty of Medical Laboratory Sciences</option><option>Faculty of Nursing Sciences</option><option>Faculty of Public Health</option><option>Faculty of Science Laboratory Technology</option><option>Faculty of Sciences</option><option>Faculty of Social &amp; Management Sciences</option></select></div><div class="field"><label>Department / Programme</label><select id="rdept" required><option value="">Select faculty first</option></select></div></div><div class="field"><label>Level</label><select id="rlevel" required><option value="">Select level</option><option>100 Level</option><option>200 Level</option><option>300 Level</option><option>400 Level</option><option>500 Level</option><option>600 Level</option></select></div><div class="field"><label>Create password</label><input id="rpass" type="password" minlength="6" required placeholder="At least 6 characters"></div><button class="btn purple" style="width:100%;margin-top:8px">Create free account</button><p style="text-align:center;margin-top:15px">Already registered? <a href="#" onclick="nav('login');return false" style="color:#54277a;font-weight:700">Log in</a></p><p style="text-align:center"><a href="#" onclick="page='admin-login';render();return false" style="color:#54277a;font-weight:700">Administrator access</a></p></form></div>`}
   
 function login(){return `<div class="authwrap"><form class="auth" onsubmit="loginUser(event)"><div class="eyebrow">WELCOME BACK</div><h1>Log in to your account</h1><p>Continue your learning journey.</p><div class="field"><label>Email address</label><input id="lemail" type="email" required></div><div class="field"><label>Password</label><input id="lpass" type="password" required></div><button class="btn purple" style="width:100%">Log in</button><p style="text-align:center;margin-top:15px">New here? <a href="#" onclick="nav('register');return false" style="color:#54277a;font-weight:700">Create an account</a></p><p style="text-align:center"><a href="#" onclick="page='admin-login';render();return false" style="color:#54277a;font-weight:700">Administrator access</a></p><div id="loginError"></div></form></div>`}
-function updateRegistrationDepartments(faculty,targetId='rdept'){
+function updateRegistrationDepartments(faculty,targetId='rdept',selectedDepartment=''){
 
 const departments={
 "Faculty of Arts":[
-"Arabic Studies",
-"Christian Religious Studies",
-"English Language",
-"History and International Studies",
-"Islamic Studies",
-"Linguistics",
-"Music",
-"Theatre Arts",
-"Chinese Studies",
-"Modern European Language (French)",
-"Yoruba"
+"Arabic Studies","Christian Religious Studies","English Language",
+"History and International Studies","Islamic Studies","Linguistics",
+"Music","Theatre Arts","Chinese Studies",
+"Modern European Language (French)","Yoruba"
 ],
 "Faculty of Agriculture":[
-"Agricultural Economics",
-"Agribusiness",
-"Animal Science",
-"Crop Science",
-"Soil Science",
-"Fisheries and Aquaculture",
-"Agriculture"
+"Agricultural Economics","Agribusiness","Animal Science",
+"Crop Science","Soil Science","Fisheries and Aquaculture","Agriculture"
 ],
 "Faculty of Basic Medical Sciences":[
-"Anatomy",
-"Physiology",
-"Health Information Management",
-"Radiography",
-"Dental Therapy",
-"Dental Technology",
-"Physiotherapy",
-"Optometry",
-"Pharmacology",
-"Human Nutrition and Dietetics",
+"Anatomy","Physiology","Health Information Management","Radiography",
+"Dental Therapy","Dental Technology","Physiotherapy","Optometry",
+"Pharmacology","Human Nutrition and Dietetics",
 "Information Technology and Health Informatics"
 ],
 "Faculty of Computing":[
-"Computer Science",
-"Cybersecurity",
-"Software Engineering",
-"Information and Communication Technology",
-"Data Science"
+"Computer Science","Cybersecurity","Software Engineering",
+"Information and Communication Technology","Data Science"
 ],
 "Faculty of Education":[
-"Computer Science Education",
-"Integrated Science",
-"English Language Education",
-"Political Science Education",
-"Economics Education",
-"Social Studies and Civic Education",
-"Guidance and Counselling",
-"Agricultural Science Education",
-"Music Education",
-"Business Education",
-"Educational Management",
-"Physics Education",
-"Mathematics Education",
-"Chemistry Education",
-"Educational Technology",
-"Entrepreneurship Education",
-"Yoruba Education",
-"Health Education",
-"Environmental Education",
-"Human Kinetics / Physical Education",
-"Early Childhood Education",
-"Special Education",
-"Library and Information Science Education"
+"Computer Science Education","Integrated Science",
+"English Language Education","Political Science Education",
+"Economics Education","Social Studies and Civic Education",
+"Guidance and Counselling","Agricultural Science Education",
+"Music Education","Business Education","Educational Management",
+"Physics Education","Mathematics Education","Chemistry Education",
+"Educational Technology","Entrepreneurship Education","Yoruba Education",
+"Health Education","Environmental Education",
+"Human Kinetics / Physical Education","Early Childhood Education",
+"Special Education","Library and Information Science Education"
 ],
 "Faculty of Law":[
-"Law",
-"Common and Islamic Law"
+"Law","Common and Islamic Law"
 ],
 "Faculty of Medical Laboratory Sciences":[
 "Medical Laboratory Science"
@@ -729,38 +713,19 @@ const departments={
 "Science Laboratory Technology"
 ],
 "Faculty of Sciences":[
-"Biochemistry",
-"Biology",
-"Brewing Science and Technology",
-"Chemistry",
-"Clothing and Textile Design",
+"Biochemistry","Biology","Brewing Science and Technology",
+"Chemistry","Clothing and Textile Design",
 "Environmental Management and Toxicology",
-"Geology and Mining Sciences",
-"Industrial Chemistry",
-"Mathematics",
-"Microbiology",
-"Physics",
-"Physics and Electronics"
+"Geology and Mining Sciences","Industrial Chemistry",
+"Mathematics","Microbiology","Physics","Physics and Electronics"
 ],
 "Faculty of Social & Management Sciences":[
-"Economics",
-"Accounting",
-"Business Administration",
-"Political Science",
-"Tourism and Hospitality",
-"Transport Planning and Logistics Studies",
-"Sociology",
-"Criminology and Security Studies",
-"Psychology",
-"Public Administration",
-"Peace and Conflict Studies",
-"Library and Information Science",
-"Finance",
-"Taxation",
-"Project Management",
-"Social Work",
-"Marketing",
-"Entrepreneurship",
+"Economics","Accounting","Business Administration","Political Science",
+"Tourism and Hospitality","Transport Planning and Logistics Studies",
+"Sociology","Criminology and Security Studies","Psychology",
+"Public Administration","Peace and Conflict Studies",
+"Library and Information Science","Finance","Taxation",
+"Project Management","Social Work","Marketing","Entrepreneurship",
 "Employment Relations and Human Resource Management",
 "Geography and Geoinformatics"
 ]
@@ -774,7 +739,9 @@ const options=departments[faculty]||[];
 
 departmentSelect.innerHTML=
 '<option value="">Select Department / Programme</option>'+
-options.map(name=>`<option>${name}</option>`).join('');
+options.map(name=>
+`<option value="${name}" ${name===selectedDepartment?'selected':''}>${name}</option>`
+).join('');
 
 }
 async function registerUser(e){

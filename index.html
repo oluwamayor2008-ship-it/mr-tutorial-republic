@@ -499,7 +499,7 @@ return `
 
   <div class="field">
     <label>Faculty</label>
-    <select id="pqFaculty">
+    <select id="pqFaculty" onchange="updateRegistrationDepartments(this.value,'pqDepartment')">
   <option value="">Select faculty</option>
   <option>Faculty of Arts</option>
   <option>Faculty of Agriculture</option>
@@ -518,7 +518,9 @@ return `
 
   <div class="field">
     <label>Department</label>
-    <input id="pqDepartment" placeholder="Enter your department">
+    <select id="pqDepartment">
+<option value="">Select faculty first</option>
+</select>
   </div>
 
   <div class="field">

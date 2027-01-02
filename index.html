@@ -382,6 +382,86 @@ Upload Question
 </div>
 
 <div class="panel">
+<h3>📚 Upload PDF Study Materials</h3>
+<p>Upload lecture notes, handouts and academic resources for students.</p>
+
+<form onsubmit="uploadPDFMaterial(event)">
+
+<div class="field">
+<label>Document Title</label>
+<input id="pdfTitle" required placeholder="e.g. Introduction to Anatomy">
+</div>
+
+<div class="field">
+<label>Description</label>
+<textarea id="pdfDescription" placeholder="Brief description of the material"></textarea>
+</div>
+
+<div class="field">
+<label>Faculty</label>
+<select id="pdfFaculty" required onchange="updateRegistrationDepartments(this.value,'pdfDepartment')">
+<option value="">Select faculty</option>
+<option>Faculty of Arts</option>
+<option>Faculty of Agriculture</option>
+<option>Faculty of Basic Medical Sciences</option>
+<option>Faculty of Computing</option>
+<option>Faculty of Education</option>
+<option>Faculty of Law</option>
+<option>Faculty of Medical Laboratory Sciences</option>
+<option>Faculty of Nursing Sciences</option>
+<option>Faculty of Public Health</option>
+<option>Faculty of Science Laboratory Technology</option>
+<option>Faculty of Sciences</option>
+<option>Faculty of Social & Management Sciences</option>
+</select>
+</div>
+
+<div class="field">
+<label>Department</label>
+<select id="pdfDepartment" required>
+<option value="">Select faculty first</option>
+</select>
+</div>
+
+<div class="field">
+<label>Level</label>
+<select id="pdfLevel" required>
+<option value="">Select level</option>
+<option>100 Level</option>
+<option>200 Level</option>
+<option>300 Level</option>
+<option>400 Level</option>
+<option>500 Level</option>
+<option>600 Level</option>
+</select>
+</div>
+
+<div class="field">
+<label>Course Code</label>
+<input id="pdfCourseCode" placeholder="e.g. NSC 201">
+</div>
+
+<div class="field">
+<label>Select PDF File</label>
+<input id="pdfFile" type="file" accept="application/pdf,.pdf" required>
+</div>
+
+<div class="field">
+<label>
+<input id="pdfPublished" type="checkbox" checked>
+Publish immediately for students
+</label>
+</div>
+
+<button class="btn purple" type="submit">
+Upload PDF Material
+</button>
+
+<div id="pdfUploadMessage"></div>
+
+</form>
+</div>
+<div class="panel">
 <h3>📝 Examination Management</h3>
 <p>Create and manage online examinations for UNILESA students.</p>
 

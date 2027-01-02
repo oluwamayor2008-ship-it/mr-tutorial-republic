@@ -1205,7 +1205,7 @@ return;
 }
 
 // Show normal student pages
-let content=({home,past,cbt,exams,pdf,tutorials,profile}[page]||home)();
+let content=await ({home,past,cbt,exams,pdf,tutorials,profile}[page]||home)();
 
 document.getElementById('app').innerHTML=layout(content);
 

@@ -798,6 +798,26 @@ message.textContent='Upload failed: '+error.message;
 }
 
 
+function filterAdminPDFs(){
+
+const search=document.getElementById('adminPDFSearch');
+const list=document.getElementById('adminPDFList');
+
+if(!search||!list)return;
+
+const query=search.value.trim().toLowerCase();
+
+const rows=list.querySelectorAll('.listrow');
+
+rows.forEach(row=>{
+
+const content=row.textContent.toLowerCase();
+
+row.style.display=content.includes(query)?'':'none';
+
+});
+
+}
 async function uploadPDFMaterial(e){
 
 e.preventDefault();

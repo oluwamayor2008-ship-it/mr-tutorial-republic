@@ -132,6 +132,19 @@ examLoadError=examError.message;
 }else{
 examinations=examData||[];
 }
+let examResults=[];
+let examResultsError='';
+
+const {data:resultData,error:resultError}=await supabaseClient
+.from('exam_results')
+.select('*')
+.order('created_at',{ascending:false});
+
+if(resultError){
+examResultsError=resultError.message;
+}else{
+examResults=resultData||[];
+}
   
 let announcement=localStorage.getItem('mrtr_notice')||
 'Welcome to M.R TUTORIAL REPUBLIC. New learning materials and tutorial announcements will appear here.';

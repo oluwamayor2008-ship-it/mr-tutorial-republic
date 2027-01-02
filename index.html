@@ -477,6 +477,80 @@ ${examLoadError
 </div>
 
 <div class="panel">
+
+<div class="panel">
+<h3>✍️ Add Examination Questions</h3>
+<p>Select an examination and add its multiple-choice questions.</p>
+
+<form onsubmit="addExamQuestion(event)">
+
+<div class="field">
+<label>Select Examination</label>
+<select id="eqExam" required>
+<option value="">Select examination</option>
+${examinations.map(exam=>`
+<option value="${exam.id}">
+${esc(exam.title)} - ${esc(exam.course_code)} (${esc(exam.status)})
+</option>
+`).join('')}
+</select>
+</div>
+
+<div class="field">
+<label>Question</label>
+<textarea id="eqQuestion" required placeholder="Enter examination question"></textarea>
+</div>
+
+<div class="field">
+<label>Option A</label>
+<input id="eqA" required>
+</div>
+
+<div class="field">
+<label>Option B</label>
+<input id="eqB" required>
+</div>
+
+<div class="field">
+<label>Option C</label>
+<input id="eqC" required>
+</div>
+
+<div class="field">
+<label>Option D</label>
+<input id="eqD" required>
+</div>
+
+<div class="field">
+<label>Correct Answer</label>
+<select id="eqAnswer" required>
+<option value="">Select correct answer</option>
+<option value="0">Option A</option>
+<option value="1">Option B</option>
+<option value="2">Option C</option>
+<option value="3">Option D</option>
+</select>
+</div>
+
+<div class="field">
+<label>Marks</label>
+<input id="eqMarks" type="number" min="1" value="1" required>
+</div>
+
+<div class="field">
+<label>Explanation (optional)</label>
+<textarea id="eqExplanation" placeholder="Explain the correct answer"></textarea>
+</div>
+
+<button class="btn purple" type="submit">
+Add Examination Question
+</button>
+
+<div id="eqMessage"></div>
+
+</form>
+</div>
+
 <h3>Content management status</h3>
 <div class="listrow">
 <div><strong>Past questions</strong><small>Upload and manage academic questions.</small></div>
@@ -556,6 +630,97 @@ message.textContent='Upload failed: '+error.message;
 
 }
 
+
+async function addExamQuestion(e){
+
+e.preventDefault();
+
+const button=e.submitter;
+const message=document.getElementById('eqMessage');
+
+if(button){
+button.disabled=true;
+button.textContent='Saving question...';
+}
+
+message.textContent='';
+
+try{
+
+const examinationId=document.getElementById('eqExam').value;
+
+const question={
+examination_id:examinationId,
+question:document.getElementById('eqQuestion').value.trim(),
+options:[
+document.getElementById('eqA').value.trim(),
+document.getElementById('eqB').value.trim(),
+document.getElementById('eqC').value.trim(),
+document.getElementById('eqD').value.trim()
+],
+correct_option:Number(document.getElementById('eqAnswer').value),
+marks:Number(document.getElementById('eqMarks').value),
+explanation:document.getElementById('eqExplanation').value.trim()
+};
+
+if(!examinationId) throw new Error('Please select an examination.');
+
+const {data:existing,error:fetchError}=await supabaseClient
+.from('exam_questions')
+.select('question_order')
+.eq('examination_id',examinationId)
+.order('question_order',{ascending:false})
+.limit(1);
+
+if(fetchError) throw fetchError;
+
+question.question_order=existing.length
+? existing[0].question_order+1
+: 1;
+
+const {error}=await supabaseClient
+.from('exam_questions')
+.insert(question);
+
+if(error) throw error;
+
+const {data:allQuestions,error:sumError}=await supabaseClient
+.from('exam_questions')
+.select('marks')
+.eq('examination_id',examinationId);
+
+if(sumError) throw sumError;
+
+const totalMarks=allQuestions.reduce(
+(sum,item)=>sum+Number(item.marks||0),0
+);
+
+const {error:updateError}=await supabaseClient
+.from('examinations')
+.update({total_marks:totalMarks})
+.eq('id',examinationId);
+
+if(updateError) throw updateError;
+
+message.textContent='Question added successfully! 🎉 Total marks: '+totalMarks;
+
+e.target.reset();
+
+}catch(error){
+
+message.textContent='Unable to add question: '+error.message;
+
+}finally{
+
+if(button){
+button.disabled=false;
+button.textContent='Add Examination Question';
+}
+
+}
+
+}
+  
 async function createExamination(e){
 
 e.preventDefault();

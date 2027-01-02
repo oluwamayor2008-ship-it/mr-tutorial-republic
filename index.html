@@ -1529,7 +1529,73 @@ Your completed examinations will appear here.
 `}
 </div>`;
 }
-function pdf(){return `<h1 class="page-title">PDF Library</h1><p class="page-sub">Study notes, handouts and downloadable academic resources.</p><div class="panel"><div class="empty">📚<br><br><b>No PDF resources uploaded yet.</b><br><br>Approved learning materials will be published here for students to view and download.</div></div>`}
+async function pdf(){
+
+const {data:materials,error}=await supabaseClient
+.from('pdf_materials')
+.select('id,title,description,faculty,department,level,course_code,file_name,file_path,created_at')
+.eq('is_published',true)
+.order('created_at',{ascending:false});
+
+if(error){
+return `
+<h1 class="page-title">PDF Library 📚</h1>
+<div class="panel">
+<div class="notice">Unable to load PDF materials: ${esc(error.message)}</div>
+</div>`;
+}
+
+const records=materials||[];
+
+const files=await Promise.all(records.map(async item=>{
+
+const {data,error}=await supabaseClient
+.storage
+.from('pdf-materials')
+.createSignedUrl(item.file_path,3600);
+
+return {
+...item,
+downloadUrl:error?null:data?.signedUrl
+};
+
+}));
+
+return `
+<h1 class="page-title">PDF Library 📚</h1>
+<p class="page-sub">Study notes, handouts and downloadable academic resources.</p>
+
+<div class="panel">
+
+<h3>📖 Available Study Materials</h3>
+
+${files.length?files.map(item=>`
+<div class="listrow">
+<div>
+<strong>📄 ${esc(item.title)}</strong>
+<small>${esc(item.course_code||'General material')}</small>
+<small>${esc(item.faculty)} · ${esc(item.department)}</small>
+<small>${esc(item.level)}</small>
+<small>${esc(item.description||'Academic study material')}</small>
+<small>File: ${esc(item.file_name)}</small>
+</div>
+
+${item.downloadUrl
+? `<a class="btn purple" href="${esc(item.downloadUrl)}" target="_blank" rel="noopener">View / Download PDF</a>`
+: '<span class="tag">Download unavailable</span>'
+}
+</div>
+`).join('')
+: `
+<div class="empty">
+📚<br><br>
+<b>No PDF resources uploaded yet.</b><br><br>
+Approved learning materials will appear here.
+</div>
+`}
+
+</div>`;
+  }
 function tutorials(){return `<h1 class="page-title">Tutorial Centre</h1><p class="page-sub">Learn together and get academic support.</p><div class="tiles"><div class="tile"><div class="ico">▹</div><h3>Recorded lessons</h3><p>Watch lessons uploaded by approved tutors.</p><span class="tag">Coming soon</span></div><div class="tile"><div class="ico">◉</div><h3>Live tutorials</h3><p>Join scheduled virtual learning sessions.</p><span class="tag">Coming soon</span></div><div class="tile"><div class="ico">☷</div><h3>Discussion room</h3><p>Ask questions and discuss course topics.</p><span class="tag">Coming soon</span></div></div><div class="panel"><h3>Become a tutor</h3><p>Interested in contributing lessons to the Republic? Tutor onboarding will be announced here.</p></div>`}
 function profile(){return `<h1 class="page-title">My Profile</h1><p class="page-sub">Your student account information.</p><div class="panel"><div class="listrow"><div><small>Full name</small><strong>${esc(user.name)}</strong></div></div><div class="listrow"><div><small>Email address</small><strong>${esc(user.email)}</strong></div></div><div class="listrow"><div><small>University</small><strong>University of Ilesa (UNILESA)</strong></div></div><div class="listrow"><div><small>Faculty</small><strong>${esc(user.faculty)}</strong></div></div><div class="listrow"><div><small>Department</small><strong>${esc(user.department)}</strong></div></div><div class="listrow"><div><small>Level</small><strong>${esc(user.level)}</strong></div></div></div><button class="btn outline" style="margin-top:15px" onclick="logout()">Log out</button>`}
 

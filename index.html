@@ -499,6 +499,28 @@ ${exam.status==='draft'
 <div class="panel">
 
 <div class="panel">
+<h3>🏆 Examination Results</h3>
+
+${examResultsError
+? `<div class="notice">Unable to load results: ${esc(examResultsError)}</div>`
+: examResults.length
+? examResults.map(result=>`
+<div class="listrow">
+<div>
+<strong>Student ID: ${esc(result.student_id)}</strong>
+<small>Examination ID: ${esc(result.examination_id)}</small>
+<small>Score: ${esc(result.score)} / ${esc(result.total_marks)}</small>
+<small>Percentage: ${esc(result.percentage)}%</small>
+<small>Date: ${esc(new Date(result.created_at).toLocaleString())}</small>
+</div>
+<span class="tag">Result Recorded</span>
+</div>
+`).join('')
+: `<div class="empty">No examination results recorded yet.</div>`
+}
+
+</div>
+<div class="panel">
 <h3>✍️ Add Examination Questions</h3>
 <p>Select an examination and add its multiple-choice questions.</p>
 

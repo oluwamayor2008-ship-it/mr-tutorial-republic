@@ -753,6 +753,97 @@ message.textContent='Upload failed: '+error.message;
 }
 
 
+async function uploadPDFMaterial(e){
+
+e.preventDefault();
+
+const button=e.submitter;
+const message=document.getElementById('pdfUploadMessage');
+
+message.textContent='';
+
+if(button){
+button.disabled=true;
+button.textContent='Uploading PDF...';
+}
+
+try{
+
+const title=document.getElementById('pdfTitle').value.trim();
+const description=document.getElementById('pdfDescription').value.trim();
+const faculty=document.getElementById('pdfFaculty').value;
+const department=document.getElementById('pdfDepartment').value;
+const level=document.getElementById('pdfLevel').value;
+const course_code=document.getElementById('pdfCourseCode').value.trim();
+const file=document.getElementById('pdfFile').files[0];
+const is_published=document.getElementById('pdfPublished').checked;
+
+if(!title||!faculty||!department||!level||!file){
+throw new Error('Please complete all required fields.');
+}
+
+if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){
+throw new Error('Only PDF files are allowed.');
+}
+
+const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+
+const filePath=user.id+'/'+Date.now()+'_'+safeName;
+
+const {error:uploadError}=await supabaseClient
+.storage
+.from('pdf-materials')
+.upload(filePath,file,{
+contentType:'application/pdf',
+upsert:false
+});
+
+if(uploadError)throw uploadError;
+
+const {error:insertError}=await supabaseClient
+.from('pdf_materials')
+.insert([{
+title,
+description,
+faculty,
+department,
+level,
+course_code,
+file_name:file.name,
+file_path:filePath,
+uploaded_by:user.id,
+is_published
+}]);
+
+if(insertError){
+
+await supabaseClient
+.storage
+.from('pdf-materials')
+.remove([filePath]);
+
+throw insertError;
+
+}
+
+message.textContent='PDF material uploaded successfully! 🎉';
+
+e.target.reset();
+
+}catch(error){
+
+message.textContent='PDF upload failed: '+error.message;
+
+}finally{
+
+if(button){
+button.disabled=false;
+button.textContent='Upload PDF Material';
+}
+
+}
+
+}
 async function addExamQuestion(e){
 
 e.preventDefault();

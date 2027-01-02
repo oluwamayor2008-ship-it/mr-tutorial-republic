@@ -453,6 +453,7 @@ Create Examination
 </div>
 
 
+
 <div class="panel">
 <h3>📋 Created Examinations</h3>
 
@@ -470,12 +471,18 @@ ${examLoadError
 </div>
 <span class="tag">${esc(exam.status)}</span>
 </div>
+
+${exam.status==='draft'
+? `<button class="btn purple" onclick="updateExamStatus('${exam.id}','published')">Publish Examination</button>`
+: exam.status==='published'
+? `<button class="btn" onclick="updateExamStatus('${exam.id}','closed')">Close Examination</button>`
+: `<p> This examination is closed.</p>`
+}
 `).join('')
 : '<div class="empty">No examinations created yet.</div>'
 }
 
 </div>
-
 <div class="panel">
 
 <div class="panel">

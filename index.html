@@ -477,8 +477,17 @@ Upload PDF Material
 <div class="panel">
 <h3>📂 Uploaded PDF Materials</h3>
 <p>View all PDF materials uploaded to the platform.</p>
+<div class="field">
+<label>🔍 Search PDF Materials</label>
+<input
+id="adminPDFSearch"
+type="text"
+placeholder="Search by title, course code, faculty or department..."
+oninput="filterAdminPDFs()">
+</div>
 
 ${pdfLoadError
+<div id="adminPDFList">
 ? `<div class="notice">Unable to load PDFs: ${esc(pdfLoadError)}</div>`
 : pdfMaterials.length
 ? pdfMaterials.map(item=>`
@@ -494,6 +503,7 @@ ${pdfLoadError
 `).join('')
 : `<div class="empty">No PDF materials uploaded yet.</div>`
 }
+</div>
 
 </div>
 <div class="panel">

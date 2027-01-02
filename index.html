@@ -1046,6 +1046,11 @@ ${available.length ? available.map(exam=>`
 <span class="tag">Published</span>
 </div>
 
+<button class="btn purple"
+onclick="startExam('${exam.id}')">
+Start Examination
+</button>
+
 `).join('') : `
 <div class="empty">
 📝<br><br>

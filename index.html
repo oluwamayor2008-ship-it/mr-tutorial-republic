@@ -777,6 +777,115 @@ button.textContent='Create Examination';
 }
   
 function saveNotice(){let v=document.getElementById('adminNotice').value.trim();localStorage.setItem('mrtr_notice',v);alert('Announcement saved in this browser demo.');render()}
+let activeExamData=null;
+let examTimerInterval=null;
+let examAnswers={};
+
+async function startExam(examinationId){
+
+if(!confirm('Are you ready to start this examination?'))return;
+
+try{
+
+const {data,error}=await supabaseClient.rpc(
+'start_exam',
+{p_examination_id:examinationId}
+);
+
+if(error)throw error;
+
+activeExamData=data;
+examAnswers={};
+
+const questions=data.questions||[];
+
+if(!questions.length){
+throw new Error('This examination has no questions yet.');
+}
+
+const app=document.getElementById('app');
+
+app.innerHTML=`
+<div class="panel">
+<h2>${esc(data.title)}</h2>
+<p>${esc(data.course_code)} · ${esc(data.course_title)}</p>
+<p><strong>Time remaining:</strong>
+<span id="examCountdown">Loading...</span></p>
+<hr>
+<div id="activeExamQuestions">
+${questions.map((q,index)=>`
+<div class="panel">
+<h3>Question ${index+1}</h3>
+<p>${esc(q.question)}</p>
+${q.options.map((option,i)=>`
+<label style="display:block;margin:12px 0">
+<input type="radio"
+name="question_${q.id}"
+value="${i}"
+onchange="examAnswers['${q.id}']=${i}">
+${String.fromCharCode(65+i)}. ${esc(option)}
+</label>
+`).join('')}
+</div>
+`).join('')}
+</div>
+
+<button class="btn purple" onclick="submitExam()">
+Submit Examination
+</button>
+</div>
+`;
+
+startExamTimer();
+
+}catch(error){
+
+alert('Unable to start examination: '+error.message);
+
+}
+
+}
+
+function startExamTimer(){
+
+if(examTimerInterval){
+clearInterval(examTimerInterval);
+}
+
+const started=Date.parse(activeExamData.started_at);
+const duration=activeExamData.duration_minutes*60*1000;
+
+function updateTimer(){
+
+const remaining=Math.max(
+0,
+Math.floor((started+duration-Date.now())/1000)
+);
+
+const minutes=Math.floor(remaining/60);
+const seconds=remaining%60;
+
+const display=document.getElementById('examCountdown');
+
+if(display){
+display.textContent=
+String(minutes).padStart(2,'0')+':'+
+String(seconds).padStart(2,'0');
+}
+
+if(remaining<=0){
+clearInterval(examTimerInterval);
+alert('Your examination time has ended.');
+submitExam();
+}
+
+}
+
+updateTimer();
+
+examTimerInterval=setInterval(updateTimer,1000);
+
+}
 function nav(p){page=p;quizDone=false;render()}
 function navButton(p,icon,label){return `<button class="nav ${page===p?'active':''}" onclick="nav('${p}')"><span>${icon}</span>${label}</button>`}
 function layout(content){return `<div class="layout"><aside class="side"><div class="side-label">LEARNING SPACE</div>${navButton('home','⌂','Dashboard')}${navButton('past','▤','Past Questions')}${navButton('cbt','◉','CBT Practice')}${navButton('exams','✎','Examinations')}${navButton('pdf','⇩','PDF Library')}${navButton('tutorials','▹','Tutorials')}<div class="side-label" style="margin-top:12px">ACCOUNT</div>${navButton('profile','♙','My Profile')}<button class="nav" onclick="logout()"><span>↪</span>Log out</button></aside><main class="main">${content}</main></div><nav class="mobilebar"><button onclick="nav('home')"><span>⌂</span>Home</button><button onclick="nav('past')"><span>▤</span>Past Qs</button><button onclick="nav('cbt')"><span>◉</span>CBT</button><button onclick="nav('pdf')"><span>⇩</span>PDFs</button><button onclick="nav('tutorials')"><span>▹</span>Tutorials</button></nav>`}

@@ -146,6 +146,19 @@ examResultsError=resultError.message;
 examResults=resultData||[];
 }
   
+let pdfMaterials=[];
+let pdfLoadError='';
+
+const {data:pdfData,error:pdfError}=await supabaseClient
+.from('pdf_materials')
+.select('*')
+.order('created_at',{ascending:false});
+
+if(pdfError){
+pdfLoadError=pdfError.message;
+}else{
+pdfMaterials=pdfData||[];
+}
 let announcement=localStorage.getItem('mrtr_notice')||
 'Welcome to M.R TUTORIAL REPUBLIC. New learning materials and tutorial announcements will appear here.';
 
@@ -460,6 +473,28 @@ Upload PDF Material
 <div id="pdfUploadMessage"></div>
 
 </form>
+</div>
+<div class="panel">
+<h3>📂 Uploaded PDF Materials</h3>
+<p>View all PDF materials uploaded to the platform.</p>
+
+${pdfLoadError
+? `<div class="notice">Unable to load PDFs: ${esc(pdfLoadError)}</div>`
+: pdfMaterials.length
+? pdfMaterials.map(item=>`
+<div class="listrow">
+<div>
+<strong>📄 ${esc(item.title)}</strong>
+<small>${esc(item.course_code||'General material')}</small>
+<small>${esc(item.faculty)} · ${esc(item.department)}</small>
+<small>${esc(item.level)}</small>
+<small>${item.is_published?'🟢 Published':'🔴 Unpublished'}</small>
+</div>
+</div>
+`).join('')
+: `<div class="empty">No PDF materials uploaded yet.</div>`
+}
+
 </div>
 <div class="panel">
 <h3>📝 Examination Management</h3>

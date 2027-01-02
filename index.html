@@ -728,6 +728,32 @@ button.textContent='Add Examination Question';
 
 }
   
+async function updateExamStatus(examinationId,newStatus){
+
+const action=newStatus==='published'?'publish':'close';
+
+if(!confirm('Are you sure you want to '+action+' this examination?'))return;
+
+try{
+
+const {error}=await supabaseClient
+.from('examinations')
+.update({status:newStatus})
+.eq('id',examinationId);
+
+if(error)throw error;
+
+alert('Examination '+action+'ed successfully!');
+
+await render();
+
+}catch(error){
+
+alert('Unable to update examination: '+error.message);
+
+}
+
+}
 async function createExamination(e){
 
 e.preventDefault();

@@ -1030,7 +1030,7 @@ examSubmitting=false;
 }
 function nav(p){page=p;quizDone=false;render()}
 function navButton(p,icon,label){return `<button class="nav ${page===p?'active':''}" onclick="nav('${p}')"><span>${icon}</span>${label}</button>`}
-function layout(content){return `<div class="layout"><aside class="side"><div class="side-label">LEARNING SPACE</div>${navButton('home','⌂','Dashboard')}${navButton('past','▤','Past Questions')}${navButton('cbt','◉','CBT Practice')}${navButton('exams','✎','Examinations')}${navButton('results','🏆','My Results')}${navButton('pdf','⇩','PDF Library')}${navButton('tutorials','▹','Tutorials')}<div class="side-label" style="margin-top:12px">ACCOUNT</div>${navButton('profile','♙','My Profile')}<button class="nav" onclick="logout()"><span>↪</span>Log out</button></aside><main class="main">${content}</main></div><nav class="mobilebar"><button onclick="nav('home')"><span>⌂</span>Home</button><button onclick="nav('past')"><span>▤</span>Past Qs</button><button onclick="nav('cbt')"><span>◉</span>CBT</button><button onclick="nav('pdf')"><span>⇩</span>PDFs</button><button onclick="nav('tutorials')"><span>▹</span>Tutorials</button></nav>`}
+function layout(content){return `<div class="layout"><aside class="side"><div class="side-label">LEARNING SPACE</div>${navButton('home','⌂','Dashboard')}${navButton('past','▤','Past Questions')}${navButton('cbt','◉','CBT Practice')}${navButton('exams','✎','Examinations')}${navButton('results','🏆','My Results')}${navButton('pdf','⇩','PDF Library')}${navButton('tutorials','▹','Tutorials')}<div class="side-label" style="margin-top:12px">ACCOUNT</div>${navButton('profile','♙','My Profile')}<button class="nav" onclick="logout()"><span>↪</span>Log out</button></aside><main class="main">${content}</main></div><nav class="mobilebar"><button onclick="nav('home')"><span>⌂</span>Home</button><button onclick="nav('past')"><span>▤</span>Past Qs</button><button onclick="nav('results')"><span>🏆</span>Results</button><button onclick="nav('cbt')"><span>◉</span>CBT</button><button onclick="nav('pdf')"><span>⇩</span>PDFs</button><button onclick="nav('tutorials')"><span>▹</span>Tutorials</button></nav>`}
 
 function home(){
 return `
@@ -1312,6 +1312,52 @@ Published examinations for your faculty, department and level will appear here.
 
 </div>`;
 }
+async function results(){
+
+const {data:examResults,error}=await supabaseClient
+.from('exam_results')
+.select('id,examination_id,score,total_marks,percentage,created_at')
+.eq('student_id',user.id)
+.order('created_at',{ascending:false});
+
+if(error){
+return `
+<h1 class="page-title">My Results 🏆</h1>
+<div class="panel">
+<div class="notice">
+Unable to load results: ${esc(error.message)}
+</div>
+</div>`;
+}
+
+const records=examResults||[];
+
+return `
+<h1 class="page-title">My Results 🏆</h1>
+<p class="page-sub">View your examination performance and history.</p>
+
+<div class="panel">
+<h3>📊 Examination History</h3>
+
+${records.length ? records.map(result=>`
+<div class="listrow">
+<div>
+<strong>Examination ID: ${esc(result.examination_id)}</strong>
+<small>Score: ${esc(result.score)} / ${esc(result.total_marks)}</small>
+<small>Percentage: ${esc(result.percentage)}%</small>
+<small>Date: ${esc(new Date(result.created_at).toLocaleString())}</small>
+</div>
+<span class="tag">Completed</span>
+</div>
+`).join('') : `
+<div class="empty">
+🏆<br><br>
+<b>No examination results yet.</b><br><br>
+Your completed examinations will appear here.
+</div>
+`}
+</div>`;
+}
 function pdf(){return `<h1 class="page-title">PDF Library</h1><p class="page-sub">Study notes, handouts and downloadable academic resources.</p><div class="panel"><div class="empty">📚<br><br><b>No PDF resources uploaded yet.</b><br><br>Approved learning materials will be published here for students to view and download.</div></div>`}
 function tutorials(){return `<h1 class="page-title">Tutorial Centre</h1><p class="page-sub">Learn together and get academic support.</p><div class="tiles"><div class="tile"><div class="ico">▹</div><h3>Recorded lessons</h3><p>Watch lessons uploaded by approved tutors.</p><span class="tag">Coming soon</span></div><div class="tile"><div class="ico">◉</div><h3>Live tutorials</h3><p>Join scheduled virtual learning sessions.</p><span class="tag">Coming soon</span></div><div class="tile"><div class="ico">☷</div><h3>Discussion room</h3><p>Ask questions and discuss course topics.</p><span class="tag">Coming soon</span></div></div><div class="panel"><h3>Become a tutor</h3><p>Interested in contributing lessons to the Republic? Tutor onboarding will be announced here.</p></div>`}
 function profile(){return `<h1 class="page-title">My Profile</h1><p class="page-sub">Your student account information.</p><div class="panel"><div class="listrow"><div><small>Full name</small><strong>${esc(user.name)}</strong></div></div><div class="listrow"><div><small>Email address</small><strong>${esc(user.email)}</strong></div></div><div class="listrow"><div><small>University</small><strong>University of Ilesa (UNILESA)</strong></div></div><div class="listrow"><div><small>Faculty</small><strong>${esc(user.faculty)}</strong></div></div><div class="listrow"><div><small>Department</small><strong>${esc(user.department)}</strong></div></div><div class="listrow"><div><small>Level</small><strong>${esc(user.level)}</strong></div></div></div><button class="btn outline" style="margin-top:15px" onclick="logout()">Log out</button>`}
@@ -1461,7 +1507,7 @@ return;
 }
 
 // Show normal student pages
-let content=await ({home,past,cbt,exams,pdf,tutorials,profile}[page]||home)();
+let content=await ({home,past,cbt,exams,results,pdf,tutorials,profile}[page]||home)();
 
 document.getElementById('app').innerHTML=layout(content);
 

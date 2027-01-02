@@ -118,6 +118,21 @@ loadError=error.message;
 students=data||[];
 }
 
+
+let examinations=[];
+let examLoadError='';
+
+const {data:examData,error:examError}=await supabaseClient
+.from('examinations')
+.select('*')
+.order('created_at',{ascending:false});
+
+if(examError){
+examLoadError=examError.message;
+}else{
+examinations=examData||[];
+}
+  
 let announcement=localStorage.getItem('mrtr_notice')||
 'Welcome to M.R TUTORIAL REPUBLIC. New learning materials and tutorial announcements will appear here.';
 
@@ -352,6 +367,115 @@ Upload Question
 
 </form>
 </div>
+
+<div class="panel">
+<h3>📝 Examination Management</h3>
+<p>Create and manage online examinations for UNILESA students.</p>
+
+<form onsubmit="createExamination(event)">
+
+<div class="field">
+<label>Examination Title</label>
+<input id="examTitle" required placeholder="e.g. First Semester Examination">
+</div>
+
+<div class="field">
+<label>Faculty</label>
+<select id="examFaculty" required onchange="updateRegistrationDepartments(this.value,'examDepartment')">
+<option value="">Select faculty</option>
+<option>Faculty of Arts</option>
+<option>Faculty of Agriculture</option>
+<option>Faculty of Basic Medical Sciences</option>
+<option>Faculty of Computing</option>
+<option>Faculty of Education</option>
+<option>Faculty of Law</option>
+<option>Faculty of Medical Laboratory Sciences</option>
+<option>Faculty of Nursing Sciences</option>
+<option>Faculty of Public Health</option>
+<option>Faculty of Science Laboratory Technology</option>
+<option>Faculty of Sciences</option>
+<option>Faculty of Social &amp; Management Sciences</option>
+</select>
+</div>
+
+<div class="field">
+<label>Department</label>
+<select id="examDepartment" required>
+<option value="">Select faculty first</option>
+</select>
+</div>
+
+<div class="field">
+<label>Level</label>
+<select id="examLevel" required>
+<option value="">Select level</option>
+<option>100 Level</option>
+<option>200 Level</option>
+<option>300 Level</option>
+<option>400 Level</option>
+<option>500 Level</option>
+<option>600 Level</option>
+</select>
+</div>
+
+<div class="field">
+<label>Course Code</label>
+<input id="examCode" required placeholder="e.g. NSC 201">
+</div>
+
+<div class="field">
+<label>Course Title</label>
+<input id="examCourse" required placeholder="Enter course title">
+</div>
+
+<div class="field">
+<label>Examination Date and Time</label>
+<input id="examDate" type="datetime-local" required>
+</div>
+
+<div class="field">
+<label>Duration (Minutes)</label>
+<input id="examDuration" type="number" min="1" max="300" value="60" required>
+</div>
+
+<div class="field">
+<label>Examination Instructions</label>
+<textarea id="examInstructions" required placeholder="Enter instructions for students"></textarea>
+</div>
+
+<button class="btn purple" type="submit">
+Create Examination
+</button>
+
+<div id="examMessage"></div>
+
+</form>
+</div>
+
+
+<div class="panel">
+<h3>📋 Created Examinations</h3>
+
+${examLoadError
+? `<div class="notice">Unable to load examinations: ${esc(examLoadError)}</div>`
+: examinations.length
+? examinations.map(exam=>`
+<div class="listrow">
+<div>
+<strong>${esc(exam.title)}</strong>
+<small>${esc(exam.course_code)} · ${esc(exam.course_title)}</small>
+<small>${esc(exam.faculty)} · ${esc(exam.department)} · ${esc(exam.level)}</small>
+<small>Scheduled: ${exam.scheduled_at ? esc(new Date(exam.scheduled_at).toLocaleString()) : 'Not set'}</small>
+<small>Duration: ${esc(exam.duration_minutes)} minutes</small>
+</div>
+<span class="tag">${esc(exam.status)}</span>
+</div>
+`).join('')
+: '<div class="empty">No examinations created yet.</div>'
+}
+
+</div>
+
 <div class="panel">
 <h3>Content management status</h3>
 <div class="listrow">
@@ -431,6 +555,62 @@ message.textContent='Upload failed: '+error.message;
 }
 
 }
+
+async function createExamination(e){
+
+e.preventDefault();
+
+const button=e.submitter;
+const message=document.getElementById('examMessage');
+
+if(button){
+button.disabled=true;
+button.textContent='Creating examination...';
+}
+
+message.textContent='';
+
+try{
+
+const examination={
+title:document.getElementById('examTitle').value.trim(),
+faculty:document.getElementById('examFaculty').value,
+department:document.getElementById('examDepartment').value,
+level:document.getElementById('examLevel').value,
+course_code:document.getElementById('examCode').value.trim(),
+course_title:document.getElementById('examCourse').value.trim(),
+scheduled_at:new Date(document.getElementById('examDate').value).toISOString(),
+duration_minutes:Number(document.getElementById('examDuration').value),
+instructions:document.getElementById('examInstructions').value.trim(),
+status:'draft',
+created_by:(await supabaseClient.auth.getUser()).data.user.id
+};
+
+const {error}=await supabaseClient
+.from('examinations')
+.insert(examination);
+
+if(error) throw error;
+
+alert('Examination created successfully!');
+
+e.target.reset();
+
+}catch(error){
+
+message.textContent='Creation failed: '+error.message;
+
+}finally{
+
+if(button){
+button.disabled=false;
+button.textContent='Create Examination';
+}
+
+}
+
+}
+  
 function saveNotice(){let v=document.getElementById('adminNotice').value.trim();localStorage.setItem('mrtr_notice',v);alert('Announcement saved in this browser demo.');render()}
 function nav(p){page=p;quizDone=false;render()}
 function navButton(p,icon,label){return `<button class="nav ${page===p?'active':''}" onclick="nav('${p}')"><span>${icon}</span>${label}</button>`}

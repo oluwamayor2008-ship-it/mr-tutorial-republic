@@ -886,6 +886,80 @@ updateTimer();
 examTimerInterval=setInterval(updateTimer,1000);
 
 }
+let examSubmitting=false;
+
+async function submitExam(){
+
+if(!activeExamData || examSubmitting)return;
+
+if(!confirm('Are you sure you want to submit your examination?'))return;
+
+examSubmitting=true;
+
+const buttons=document.querySelectorAll('#app button');
+
+buttons.forEach(button=>button.disabled=true);
+
+try{
+
+if(examTimerInterval){
+clearInterval(examTimerInterval);
+}
+
+const {data,error}=await supabaseClient.rpc(
+'submit_exam',
+{
+p_attempt_id:activeExamData.attempt_id,
+p_answers:examAnswers
+}
+);
+
+if(error)throw error;
+
+document.getElementById('app').innerHTML=`
+<div class="panel">
+<h2>Examination Submitted Successfully! 🎉</h2>
+<p>Your examination has been submitted and marked.</p>
+
+<h3>Your Result</h3>
+
+<div class="listrow">
+<strong>Score</strong>
+<strong>${esc(data.score)} / ${esc(data.total_marks)}</strong>
+</div>
+
+<div class="listrow">
+<strong>Percentage</strong>
+<strong>${esc(data.percentage)}%</strong>
+</div>
+
+<div class="listrow">
+<strong>Status</strong>
+<strong>${esc(data.status)}</strong>
+</div>
+
+<button class="btn purple" onclick="nav('exams')">
+Return to Examination Centre
+</button>
+</div>
+`;
+
+activeExamData=null;
+examAnswers={};
+
+}catch(error){
+
+alert('Submission failed: '+error.message);
+
+buttons.forEach(button=>button.disabled=false);
+
+}finally{
+
+examSubmitting=false;
+
+}
+
+}
 function nav(p){page=p;quizDone=false;render()}
 function navButton(p,icon,label){return `<button class="nav ${page===p?'active':''}" onclick="nav('${p}')"><span>${icon}</span>${label}</button>`}
 function layout(content){return `<div class="layout"><aside class="side"><div class="side-label">LEARNING SPACE</div>${navButton('home','⌂','Dashboard')}${navButton('past','▤','Past Questions')}${navButton('cbt','◉','CBT Practice')}${navButton('exams','✎','Examinations')}${navButton('pdf','⇩','PDF Library')}${navButton('tutorials','▹','Tutorials')}<div class="side-label" style="margin-top:12px">ACCOUNT</div>${navButton('profile','♙','My Profile')}<button class="nav" onclick="logout()"><span>↪</span>Log out</button></aside><main class="main">${content}</main></div><nav class="mobilebar"><button onclick="nav('home')"><span>⌂</span>Home</button><button onclick="nav('past')"><span>▤</span>Past Qs</button><button onclick="nav('cbt')"><span>◉</span>CBT</button><button onclick="nav('pdf')"><span>⇩</span>PDFs</button><button onclick="nav('tutorials')"><span>▹</span>Tutorials</button></nav>`}
